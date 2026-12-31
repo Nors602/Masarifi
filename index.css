@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg-app: #f6f7f5;
+  --bg-surface: #fcfdfc;
+  --bg-subtle: #eef1ee;
+  --border-subtle: #e3e6e2;
+  --text-primary: #1c2421;
+  --text-secondary: #5a6660;
+  --accent-primary: #1f5e5b;
+  --semantic-income: #1e7a56;
+  --semantic-expense: #b84a39;
+  --semantic-upcoming: #9a6700;
+  --semantic-debt: #6b4c9a;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-app: #121615;
+  --bg-surface: #1a201e;
+  --bg-subtle: #222927;
+  --border-subtle: #2a3330;
+  --text-primary: #e6ece9;
+  --text-secondary: #9aa6a0;
+  --accent-primary: #4ea8a1;
+  --semantic-income: #4bc492;
+  --semantic-expense: #e07a67;
+  --semantic-upcoming: #e0ac3e;
+  --semantic-debt: #a98ad8;
+}
+@theme inline {
+  --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --color-app: var(--bg-app);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-line: var(--border-subtle);
+  --color-ink: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-accent: var(--accent-primary);
+  --color-income: var(--semantic-income);
+  --color-expense: var(--semantic-expense);
+  --color-upcoming: var(--semantic-upcoming);
+  --color-debt: var(--semantic-debt);
+}
+body {
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+.amount {
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
