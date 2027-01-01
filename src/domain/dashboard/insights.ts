@@ -57,6 +57,29 @@ export const toMajor = (m: Money) => Number(m.minor) / 10 ** decimalsOf(m.curren
 const historic = (t: Transaction, base: string) =>
   toBase(Money.ofMinor(signedAmount(t), t.currency), t.exchange_rate_to_base, base);
 
+export type ReportPeriod = 'day' | 'week' | 'month' | 'year';
+
+export function reportRange(date: string, period: ReportPeriod) {
+  if (period === 'day') return { from: date, to: date };
+  if (period === 'week') {
+    const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+    const from = addDays(date, -((weekday + 6) % 7));
+    return { from, to: addDays(from, 6) };
+  }
+  if (period === 'year') return { from: `${date.slice(0, 4)}-01-01`, to: `${date.slice(0, 4)}-12-31` };
+  return { from: monthStart(date), to: monthEnd(date) };
+}
+
+export function transactionTotals(s: FinancialState, from: string, to: string) {
+  const base = s.baseCurrency;
+  const inRange = s.transactions.filter((t) => t.date >= from && t.date <= to);
+  const sum = (transactions: readonly Transaction[]) =>
+    transactions.reduce((total, t) => total.add(historic(t, base)), Money.zero(base));
+  const income = sum(inRange.filter((t) => t.type === 'income'));
+  const expense = Money.zero(base).subtract(sum(inRange.filter((t) => t.type !== 'income')));
+  return { income, expense, net: income.subtract(expense), transactionCount: inRange.length };
+}
+
 export function monthlySeries(s: FinancialState, today: string, count = 6) {
   const base = s.baseCurrency;
   const sum = (xs: Money[]) => xs.reduce((a, b) => a.add(b), Money.zero(base));
@@ -87,10 +110,14 @@ export function monthlySeries(s: FinancialState, today: string, count = 6) {
     };
   });
 }
-export function expenseByCategory(s: FinancialState, today: string) {
+export function expenseTotalsByCategory(
+  s: FinancialState,
+  from: string,
+  to: string,
+) {
   const totals = new Map<string, Money>();
   for (const t of s.transactions) {
-    if (t.type === 'income' || t.date < monthStart(today) || t.date > today) continue;
+    if (t.type === 'income' || t.date < from || t.date > to) continue;
     const name = s.categories.find((c) => c.id === t.category_id)?.name ?? 'سداد ديون';
     totals.set(
       name,
@@ -98,7 +125,19 @@ export function expenseByCategory(s: FinancialState, today: string) {
     );
   }
   return [...totals]
-    .map(([name, m]) => ({ name, value: toMajor(m) }))
-    .filter((x) => x.value > 0)
-    .sort((a, b) => b.value - a.value);
+    .map(([name, amount]) => ({ name, amount }))
+    .filter((item) => item.amount.compare(Money.zero(s.baseCurrency)) > 0)
+    .sort((a, b) => b.amount.compare(a.amount));
+}
+
+export function expenseByCategory(
+  s: FinancialState,
+  today: string,
+  from = monthStart(today),
+  to = today,
+) {
+  return expenseTotalsByCategory(s, from, to).map(({ name, amount }) => ({
+    name,
+    value: toMajor(amount),
+  }));
 }

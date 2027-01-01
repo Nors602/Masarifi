@@ -20,13 +20,15 @@ Dexie، إصدار 1. الترحيل بإضافة إصدار إلى MIGRATIONS.
 
 ## قيود ومخاطر
 - البيانات في المتصفح وحده دون تشفير؛ مسحها يضيّعها، فصدّر نسخة دورياً.
+- لوحة المعلومات تعرض ملخصات يومية/أسبوعية/شهرية/سنوية، مقارنة شهرية، وتطور الرصيد.
+- لا ميزانيات، ولا بحث أو تحرير أو حذف أو ترقيم صفحات للمعاملات في الواجهة، ولا تحرير أو حذف للتصنيفات.
 - لا تحويلات بين الحسابات، ولا دفع دين بعملة مختلفة.
 - تغيير العملة الأساسية قبل إدخال البيانات فقط.
 - التقويم ميلادي، ولا تصنيفات مشتركة.
-- لا ترقيم صفحات لقوائم المعاملات الكبيرة، ولم يُقس الأداء ببيانات كثيرة.
+- لم يُقس الأداء ببيانات كثيرة.
 - لم تُختبر قراءة الشاشة والتباين آلياً، ولا متصفحات غير Chromium.
 - لا توجد نسبة تغطية مقاسة.
-- npm audit: تنبيهات متوسطة في أدوات البناء (vite-plugin-pwa)، ولا شيء في اعتماديات الإنتاج.
+- `npm audit` يرصد 11 مشكلة (2 حرجة و4 عالية). اعتماديات الإنتاج وحدها تتضمن مشكلتين عاليتين في `react-router` و`zod`. الإصدارات المقترحة للإصلاح تتطلب ترقيات رئيسية لـ Vitest وReact Router وZod وJSDOM؛ لم تُنفذ أو تُختبر هنا.
 
 ## الملفات
 package.json
@@ -70,7 +72,7 @@ src/shared/utils/forms.ts
 src/shared/validation/theme.ts
 src/styles/index.css
 tests/e2e/audit.spec.ts
-tests/e2e/audit.spec.ts
+tests/e2e/dashboard.spec.ts
 tests/e2e/data.spec.ts
 tests/e2e/debts.spec.ts
 tests/e2e/plan.spec.ts
@@ -80,4 +82,3 @@ tests/integration/backup.test.ts
 tests/integration/persistence.test.ts
 tests/unit/domain/engine.test.ts
 tests/unit/domain/insights.test.ts
-tests/unit/shell.test.tsx

@@ -22,8 +22,11 @@ test('account, category, expense persist after reload', async ({ page }) => {
   await dialog.getByLabel('التصنيف').selectOption({ index: 1 });
   await dialog.getByLabel('المبلغ').fill('٢٥٠');
   await save();
-  await expect(page.getByText('250.00 SYP')).toBeVisible();
+  await expect(page.getByText('250.00 SYP').first()).toBeVisible();
   await page.goto('/accounts');
   await page.reload();
   await expect(page.getByText('750.00 SYP')).toBeVisible();
+  await page.goto('/');
+  await expect(page.getByText('750.00 SYP').first()).toBeVisible();
+  await expect(page.getByText('250.00 SYP').first()).toBeVisible();
 });
