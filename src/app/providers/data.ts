@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { createContext, createElement, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import {
   addSeed,
   exportBackup,
@@ -55,15 +55,33 @@ export async function saveSetting(id: string, value: string) {
   else await repos.settings.create({ id, value });
 }
 export type Data = Awaited<ReturnType<typeof load>>;
-export function useData() {
+export interface DataContextValue {
+  data: Data;
+  reload: () => Promise<void>;
+}
+const DataContext = createContext<DataContextValue | null>(null);
+
+export function DataProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<Data>();
   const [error, setError] = useState('');
-  const reload = useCallback(
-    () => load().then(setData, () => setError('تعذّر فتح قاعدة البيانات. أعد تحميل الصفحة.')),
-    [],
-  );
+  const reload = useCallback(async () => {
+    try {
+      setData(await load());
+      setError('');
+    } catch {
+      setError('تعذّر فتح قاعدة البيانات. أعد تحميل الصفحة.');
+    }
+  }, []);
   useEffect(() => {
     void reload();
   }, [reload]);
-  return { data, error, reload };
+  if (error) return createElement('p', { role: 'alert' }, error);
+  if (!data) return createElement('p', { role: 'status' }, 'جارٍ التحميل…');
+  return createElement(DataContext.Provider, { value: { data, reload } }, children);
+}
+
+export function useAppData() {
+  const value = useContext(DataContext);
+  if (!value) throw new Error('useAppData must be used inside DataProvider');
+  return value;
 }

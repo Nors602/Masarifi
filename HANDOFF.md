@@ -1,7 +1,7 @@
 # تسليم مصاريفي
 
 ## التشغيل
-npm install · npm run dev · npm run lint · npm run typecheck · npm test · npm run build · npm run preview
+npm ci · npm run dev · npm run lint · npm run typecheck · npm test · npm run build · npm run preview
 اختبارات المتصفح: npx playwright install chromium ثم npm run test:e2e
 
 ## البنية
@@ -29,6 +29,10 @@ Dexie، إصدار 1. الترحيل بإضافة إصدار إلى MIGRATIONS.
 - npm audit: تنبيهات متوسطة في أدوات البناء (vite-plugin-pwa)، ولا شيء في اعتماديات الإنتاج.
 
 ## الملفات
+package.json
+tsconfig.json
+vite.config.ts
+.github/workflows/deploy.yml
 src/app/layouts/AppLayout.tsx
 src/app/providers/data.ts
 src/app/providers/useTheme.ts
@@ -62,8 +66,10 @@ src/presentation/pages/PlanPages.tsx
 src/presentation/pages/SettingsPage.tsx
 src/shared/constants/pages.ts
 src/shared/utils/date.ts
+src/shared/utils/forms.ts
 src/shared/validation/theme.ts
 src/styles/index.css
+tests/e2e/audit.spec.ts
 tests/e2e/audit.spec.ts
 tests/e2e/data.spec.ts
 tests/e2e/debts.spec.ts
